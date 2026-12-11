@@ -187,7 +187,7 @@ impl Ctrl {
 
         let mut did = [0u8; 32];
         did[..10].copy_from_slice(&[0x00, 0x18, 0x00, 0x00, 0x00, 0x07, 0x00, 0x40, 0x00, 0x80]);
-        rand::Rng::fill(&mut rand::thread_rng(), &mut did[10..26]);
+        rand::RngExt::fill(&mut rand::rng(), &mut did[10..26]);
 
         let auth = enc(&creds.regist_key);
         let did_b64 = enc(&did);
@@ -452,6 +452,6 @@ fn fallback_session_id() -> String {
         .map(|d| d.as_secs())
         .unwrap_or(0);
     let mut rand_bytes = [0u8; 48];
-    rand::Rng::fill(&mut rand::thread_rng(), &mut rand_bytes[..]);
+    rand::RngExt::fill(&mut rand::rng(), &mut rand_bytes[..]);
     format!("{secs}{}", B64.encode(rand_bytes))
 }

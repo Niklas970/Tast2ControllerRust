@@ -369,7 +369,7 @@ pub fn run(
     takion.set_read_timeout(POLL_TIMEOUT)?;
 
     let mut handshake_key = [0u8; 16];
-    rand::Rng::fill(&mut rand::thread_rng(), &mut handshake_key);
+    rand::RngExt::fill(&mut rand::rng(), &mut handshake_key);
     let ecdh = Ecdh::new();
 
     log::info!("sending BIG");
