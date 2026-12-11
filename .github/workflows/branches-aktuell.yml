@@ -1,0 +1,61 @@
+name: PR-Zweige aktuell halten
+
+# Nur bei Bedarf und immer nur für einen PR: Kommentar `/aktualisieren` oder `/update` auf dem PR oder
+# „Run workflow“ im Actions-Tab mit der PR-Nummer. Dabei wird main in den PR-Zweig eingemergt.
+# Kollidiert Code, bleibt der Zweig unverändert und der Lauf listet die Dateien im Protokoll.
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR-Nummer
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branches-aktuell
+  cancel-in-progress: false
+
+jobs:
+  aktualisieren:
+    # Kommentar nur auf PRs und nur von Niklas970; sonst manueller Lauf mit PR-Nummer.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.pull_request && github.event.comment.user.login == 'Niklas970' &&
+       (startsWith(github.event.comment.body, '/aktualisieren') || startsWith(github.event.comment.body, '/update')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: main in PR-Zweig mergen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMMER: ${{ github.event.issue.number || inputs.pr }}
+          # Optional: eigenes Token (Secret WEB_BUILD_TOKEN), damit der Push die CI auslöst.
+          # Ohne das Secret wird github.token genutzt; dann startet der Push keine Workflows.
+          PUSH_TOKEN: ${{ secrets.WEB_BUILD_TOKEN || github.token }}
+        run: |
+          git config user.name "Niklas970"
+          git config user.email "niklasschmid9@gmail.com"
+          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          g() { git -c http.https://github.com/.extraheader= "$@"; }
+          g fetch -q origin main
+          gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMMER}" \
+            --jq 'select(.head.repo.full_name == "'"${GITHUB_REPOSITORY}"'") | .head.ref' |
+          while read -r zweig; do
+            echo "== $zweig"
+            g fetch -q origin "$zweig" || { echo "Zweig nicht abrufbar"; continue; }
+            git checkout -q -B "arbeit" "origin/$zweig"
+            if git merge-base --is-ancestor origin/main HEAD; then echo "schon aktuell"; continue; fi
+            if ! git merge --no-edit -q origin/main 2>/dev/null; then
+              echo "Konflikt in: $(git diff --name-only --diff-filter=U | tr '\n' ' ') – übersprungen"
+              git merge --abort; continue
+            fi
+            g push -q origin "HEAD:$zweig" && echo "aktualisiert" || echo "Push fehlgeschlagen"
+          done
