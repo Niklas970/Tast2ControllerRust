@@ -105,48 +105,53 @@ pub fn code_from_redirect(url: &str) -> Result<String> {
 }
 
 fn sony_error(e: ureq::Error, what: &str) -> anyhow::Error {
-    match e {
-        ureq::Error::Status(status, resp) => {
-            // show Sony's short error name only, never the raw body
-            let name = resp
-                .into_json::<serde_json::Value>()
-                .ok()
-                .and_then(|v| v.get("error").and_then(|e| e.as_str()).map(str::to_string))
-                .filter(|n| {
-                    n.len() < 64 && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-                });
-            match name.as_deref() {
-                Some("invalid_grant") => {
-                    anyhow!("Sony did not accept the code (it works once and expires after a few minutes); sign in again")
-                }
-                Some(n) => anyhow!("{what}: Sony answered {status} ({n})"),
-                None => anyhow!("{what}: Sony answered {status}"),
-            }
+    anyhow!("{what}: could not reach Sony ({e})")
+}
+
+/// Turns a non-2xx answer into an error; shows Sony's short error name only, never the raw body.
+fn sony_status(mut resp: ureq::http::Response<ureq::Body>, what: &str) -> Result<ureq::Body> {
+    let status = resp.status();
+    if status.is_success() {
+        return Ok(resp.into_body());
+    }
+    let name = resp
+        .body_mut()
+        .read_json::<serde_json::Value>()
+        .ok()
+        .and_then(|v| v.get("error").and_then(|e| e.as_str()).map(str::to_string))
+        .filter(|n| n.len() < 64 && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'));
+    match name.as_deref() {
+        Some("invalid_grant") => {
+            Err(anyhow!("Sony did not accept the code (it works once and expires after a few minutes); sign in again"))
         }
-        ureq::Error::Transport(t) => anyhow!("{what}: could not reach Sony ({})", t.kind()),
+        Some(n) => Err(anyhow!("{what}: Sony answered {} ({n})", status.as_u16())),
+        None => Err(anyhow!("{what}: Sony answered {}", status.as_u16())),
     }
 }
 
 /// Exchanges the one-time code for the account id.
 pub fn account_id_from_code(code: &str) -> Result<AccountId> {
-    let agent = ureq::AgentBuilder::new()
-        .timeout(Duration::from_secs(20))
-        .build();
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(20)))
+        .http_status_as_error(false)
+        .build()
+        .into();
     let basic = format!(
         "Basic {}",
         B64.encode(format!("{CLIENT_ID}:{CLIENT_SECRET}"))
     );
 
-    let token: serde_json::Value = agent
+    let resp = agent
         .post(TOKEN_URL)
-        .set("Authorization", &basic)
-        .send_form(&[
+        .header("Authorization", &basic)
+        .send_form([
             ("grant_type", "authorization_code"),
             ("code", code),
             ("redirect_uri", REDIRECT_URI),
         ])
-        .map_err(|e| sony_error(e, "signing in"))?
-        .into_json()
+        .map_err(|e| sony_error(e, "signing in"))?;
+    let token: serde_json::Value = sony_status(resp, "signing in")?
+        .read_json()
         .context("reading Sony's answer")?;
     let access_token = token
         .get("access_token")
@@ -163,12 +168,13 @@ pub fn account_id_from_code(code: &str) -> Result<AccountId> {
             }
         })
         .collect();
-    let info: serde_json::Value = agent
+    let resp = agent
         .get(&format!("{TOKEN_URL}/{encoded}"))
-        .set("Authorization", &basic)
+        .header("Authorization", &basic)
         .call()
-        .map_err(|e| sony_error(e, "reading the account"))?
-        .into_json()
+        .map_err(|e| sony_error(e, "reading the account"))?;
+    let info: serde_json::Value = sony_status(resp, "reading the account")?
+        .read_json()
         .context("reading Sony's answer")?;
     let user_id = info
         .get("user_id")

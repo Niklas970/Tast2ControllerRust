@@ -58,7 +58,7 @@ pub fn register(ip: IpAddr, pin: u32, account_id: [u8; 8]) -> Result<Registered>
 
     // payload
     let mut ambassador = [0u8; 16];
-    rand::Rng::fill(&mut rand::thread_rng(), &mut ambassador);
+    rand::RngExt::fill(&mut rand::rng(), &mut ambassador);
     const INNER_HEADER_OFF: usize = 0x1e0;
     let mut payload = vec![b'A'; INNER_HEADER_OFF];
     let key_0_off = (payload[0x18d] & 0x1f) as usize;

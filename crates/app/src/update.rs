@@ -110,19 +110,20 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
 }
 
 fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new()
-        .timeout_connect(Duration::from_secs(15))
-        .timeout_read(Duration::from_secs(60))
+    ureq::Agent::config_builder()
+        .timeout_connect(Some(Duration::from_secs(15)))
+        .timeout_recv_response(Some(Duration::from_secs(60)))
         .user_agent(USER_AGENT)
         .build()
+        .into()
 }
 
 fn net_error(e: ureq::Error, what: &str) -> anyhow::Error {
     match e {
-        ureq::Error::Status(404, _) => anyhow!("{what}: no release published yet"),
-        ureq::Error::Status(403, _) => anyhow!("{what}: GitHub limits requests, try again later"),
-        ureq::Error::Status(s, _) => anyhow!("{what}: GitHub answered {s}"),
-        ureq::Error::Transport(t) => anyhow!("{what}: could not reach GitHub ({})", t.kind()),
+        ureq::Error::StatusCode(404) => anyhow!("{what}: no release published yet"),
+        ureq::Error::StatusCode(403) => anyhow!("{what}: GitHub limits requests, try again later"),
+        ureq::Error::StatusCode(s) => anyhow!("{what}: GitHub answered {s}"),
+        e => anyhow!("{what}: could not reach GitHub ({e})"),
     }
 }
 
@@ -132,10 +133,11 @@ pub fn latest() -> Result<Release> {
         .get(&format!(
             "https://api.github.com/repos/{REPO}/releases/latest"
         ))
-        .set("Accept", "application/vnd.github+json")
+        .header("Accept", "application/vnd.github+json")
         .call()
         .map_err(|e| net_error(e, "checking for updates"))?
-        .into_json()
+        .body_mut()
+        .read_json()
         .context("reading GitHub's answer")?;
     parse_release(&v)
 }
@@ -153,13 +155,15 @@ pub fn download(rel: &Release) -> Result<Vec<u8>> {
         .get(&rel.sha_url)
         .call()
         .map_err(|e| net_error(e, "downloading the checksum"))?
-        .into_string()
+        .body_mut()
+        .read_to_string()
         .context("reading the checksum")?;
     let expected = parse_checksum(&sums, EXE_ASSET)?;
     let mut exe = Vec::new();
     a.get(&rel.exe_url)
         .call()
         .map_err(|e| net_error(e, "downloading the update"))?
+        .into_body()
         .into_reader()
         .take(MAX_EXE_BYTES + 1)
         .read_to_end(&mut exe)
