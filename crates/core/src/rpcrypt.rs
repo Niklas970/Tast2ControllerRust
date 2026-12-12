@@ -1,7 +1,7 @@
 //! "RP crypt": the AES-128-CFB layer used by registration, the ctrl channel and the launch spec.
 //! PS5 (RP-Version 1.0) only. Port of chiaki-ng `lib/src/rpcrypt.c`.
 
-use aes::cipher::{AsyncStreamCipher, KeyIvInit};
+use aes::cipher::KeyIvInit;
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 

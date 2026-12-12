@@ -1,10 +1,10 @@
 //! "GK crypt": AES-128 counter-style key stream plus truncated GMAC used on the Takion stream.
 //! Port of chiaki-ng `lib/src/gkcrypt.c` and `lib/src/ecdh.c`.
 
-use aes::cipher::{BlockEncrypt, KeyInit};
+use aes::cipher::{BlockCipherEncrypt, KeyInit};
 use aes::Aes128;
 use aes_gcm::aead::consts::U16;
-use aes_gcm::aead::AeadInPlace;
+use aes_gcm::aead::AeadInOut;
 use aes_gcm::AesGcm;
 use hmac::{Hmac, Mac};
 use k256::elliptic_curve::sec1::ToEncodedPoint;
@@ -119,7 +119,7 @@ impl GkCrypt {
 
         let gcm = Aes128Gcm16::new(&key.into());
         let tag = gcm
-            .encrypt_in_place_detached(&iv.into(), buf, &mut [])
+            .encrypt_inout_detached(&iv.into(), buf, (&mut [][..]).into())
             .expect("gmac");
         let mut out = [0u8; GMAC_SIZE];
         out.copy_from_slice(&tag[..GMAC_SIZE]);
@@ -141,7 +141,7 @@ impl Default for Ecdh {
 impl Ecdh {
     pub fn new() -> Self {
         Self {
-            secret: k256::SecretKey::random(&mut rand::rngs::OsRng),
+            secret: k256::SecretKey::random(&mut k256::elliptic_curve::rand_core::OsRng),
         }
     }
 
