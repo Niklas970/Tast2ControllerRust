@@ -10,6 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 license"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/status-alpha-e2793f" alt="Alpha">
+  <a href="https://github.com/Niklas970/Tast2ControllerRust/stargazers"><img src="https://img.shields.io/github/stars/Niklas970/Tast2ControllerRust?style=flat" alt="Stars"></a>
   <img src="https://img.shields.io/badge/Rust-stable-dea584?logo=rust&logoColor=white" alt="Rust">
 </p>
 
@@ -20,20 +21,50 @@
 
 <p align="center"><b><a href="https://github.com/Niklas970/Tast2ControllerRust/releases/latest">⬇ Download for Windows</a></b> · <a href="#installation">Installation</a> · <a href="#getting-started">Getting started</a></p>
 
+<p align="center"><img src="assets/screenshots/start.png" width="760" alt="The Tast2Controller window: paired, ready to connect"></p>
+
 > **Alpha.** It builds and the tests pass, but it has hardly been tried on a real PS5 yet. Please report problems as an [issue](https://github.com/Niklas970/Tast2ControllerRust/issues).
 
 > **Story and offline games only.** Mouse and keyboard can break the rules of online games. Follow the rules of each game.
+
+## Why Tast2Controller
+
+| | Tast2Controller | PS Remote Play (Sony) | USB mouse adapters |
+|---|---|---|---|
+| Mouse and keyboard act as a controller | yes | no | yes |
+| Extra hardware | none, just a PC | none | adapter needed |
+| Picture | on your TV | on the PC | on your TV |
+| Open source | AGPL-3.0 | no | mostly no |
+| Price | free | free | paid |
+
+As of December 2026.
 
 ## What it does
 
 - **One EXE, no setup.** Without arguments it opens the window, with arguments it is a command line tool.
 - **Pairing without an IP.** It finds the PS5 on the network and finds it again after its IP changes. You sign in to Sony yourself in your browser; the program never sees your password.
 - **Play in the window.** After "Connect", mouse and keyboard control the PS5 and the cursor stays inside the window. F8 releases them or takes them back, F12 disconnects.
-- **Mouse as a stick, done well.** Curve, radial anti-deadzone, acceleration, smoothing and an ADS factor while aiming (L2), set per profile on the "Mouse" tab.
-- **Profiles and templates.** Ready-made layouts for shooters, GTA (on foot and driving) and menus. Switch profiles with a key, edit bindings on the "Profiles & keys" tab.
+- **Mouse as a stick, done well.** Curve, radial anti-deadzone, acceleration, smoothing and an ADS factor while aiming (L2), set per profile with sliders, next to a curve that shows what the stick does.
+- **Profiles and templates.** Ready-made layouts for shooters, GTA (on foot and driving) and menus. Switch profiles with a key.
+- **Bind with one click.** A drawn keyboard and mouse show what sits where: click a key, pick the PS5 function.
 - **Turn the PS5 on and off.** Wake it from rest mode, send it to rest mode and see its state, right in the window.
 - **Tray.** Minimizing puts the window in the notification area. Right-click to connect, disconnect or quit; the tooltip shows the connection state. It can start in the tray and connect right away.
 - **In-app updates.** The window reports new versions, downloads the EXE from GitHub, checks its SHA-256 and restarts.
+
+## Window
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screenshots/setup.png" alt="Pairing in three steps"><br><b>Pairing</b><br>Three steps, one after the other.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/keys.png" alt="Drawn keyboard with PS5 functions"><br><b>Keys</b><br>Click a key, pick the PS5 function.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screenshots/mouse.png" alt="Sliders and response curve"><br><b>Mouse</b><br>Sliders and a live curve.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/settings.png" alt="Settings"><br><b>Settings</b><br>Start options, shortcuts, updates.</td>
+  </tr>
+</table>
+
+The window is in German for now.
 
 ## Installation
 
@@ -45,12 +76,12 @@ Requirements: Windows 10 or 11, the PS5 on the same network with Settings › Sy
 
 ## Getting started
 
-The window is in German for now; the button names below are translations ("Verbinden" = Connect, "Steuerung übernehmen" = Take control, "Koppeln" = Pair).
+The window is in German for now; the button names below are translations ("Verbinden" = Connect, "Steuerung übernehmen" = Take control, "Koppeln" = Pair, "Tasten" = Keys, "Maus" = Mouse).
 
-1. **Pair** ("Connection" tab): "Open Sony sign-in", sign in in your browser, paste the address of the "redirect" page and press "Get account ID". Then read the code on the PS5 under Settings › System › Remote Play › Link Device, pick the PS5 that was found, enter the code and press "Pair".
+1. **Pair** ("Start" page): "Open Sony sign-in", sign in in your browser, paste the address of the "redirect" page and press "Next". Pick the PS5 that was found, read the code on the PS5 under Settings › System › Remote Play › Link Device, enter it and press "Pair".
 2. **Connect:** press "Connect". If the PS5 is in rest mode, the program wakes it. Once connected, mouse and keyboard control the console.
 3. **Release:** F8 gives mouse and keyboard back to Windows, F8 or "Take control" takes them again. F12 disconnects.
-4. **Adjust:** pick a template or bind keys under "Profiles & keys", set sensitivity and curve under "Mouse". Changes are saved and apply from the next connection.
+4. **Adjust:** pick a template or click keys on the "Keys" page, set sensitivity and curve under "Mouse". Changes are saved and apply from the next connection.
 
 ### Default layout (shooter)
 
@@ -114,6 +145,12 @@ cargo fmt
 cargo clippy --all-targets -- -D warnings
 cargo test
 cd gui && cargo build --release
+```
+
+Screenshots for the README (works on Linux too, with demo data; scenes `start`, `setup`, `keys`, `mouse`, `settings`):
+
+```sh
+cd gui && cargo run --release -- --scene start --snap ../assets/screenshots/start.png --theme dark
 ```
 
 New version: raise the version in `Cargo.toml` and `gui/Cargo.toml`, then start the "Release" workflow with the matching tag (e.g. `v0.2.1`). It stops if tag and version don't match.

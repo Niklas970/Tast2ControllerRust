@@ -10,6 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="Lizenz AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4" alt="Windows 10 | 11">
   <img src="https://img.shields.io/badge/status-alpha-e2793f" alt="Alpha">
+  <a href="https://github.com/Niklas970/Tast2ControllerRust/stargazers"><img src="https://img.shields.io/github/stars/Niklas970/Tast2ControllerRust?style=flat" alt="Stars"></a>
   <img src="https://img.shields.io/badge/Rust-stable-dea584?logo=rust&logoColor=white" alt="Rust">
 </p>
 
@@ -20,20 +21,48 @@
 
 <p align="center"><b><a href="https://github.com/Niklas970/Tast2ControllerRust/releases/latest">⬇ Download für Windows</a></b> · <a href="#installation">Installation</a> · <a href="#erste-schritte">Erste Schritte</a></p>
 
+<p align="center"><img src="assets/screenshots/start.png" width="760" alt="Das Tast2Controller-Fenster: gekoppelt und bereit zum Verbinden"></p>
+
 > **Alpha.** Das Programm baut und die Tests laufen, an einer echten PS5 ist es aber noch kaum erprobt. Fehler bitte als [Issue](https://github.com/Niklas970/Tast2ControllerRust/issues) melden.
 
 > **Nur für Story- und Offline-Spiele.** Maus und Tastatur können in Online-Spielen gegen deren Regeln verstoßen. Beachte die Regeln des jeweiligen Spiels.
+
+## Warum Tast2Controller
+
+| | Tast2Controller | PS Remote Play (Sony) | USB-Mausadapter |
+|---|---|---|---|
+| Maus und Tastatur wirken als Controller | ja | nein | ja |
+| Zusatzhardware | keine, nur ein PC | keine | Adapter nötig |
+| Bild | am Fernseher | am PC | am Fernseher |
+| Open Source | AGPL-3.0 | nein | meist nein |
+| Preis | kostenlos | kostenlos | kostenpflichtig |
+
+Stand Dezember 2026.
 
 ## Was es kann
 
 - **Eine EXE, kein Setup.** Ohne Argumente öffnet sich das Fenster, mit Argumenten ist es ein Kommandozeilen-Werkzeug.
 - **Koppeln ohne IP.** Das Programm findet die PS5 im Netz und findet sie nach einem IP-Wechsel wieder. Die Anmeldung bei Sony machst du selbst im Browser, dein Passwort sieht das Programm nie.
 - **Steuern im Fenster.** Nach „Verbinden“ steuern Maus und Tastatur die PS5, der Mauszeiger bleibt im Fenster. F8 gibt beides frei oder holt es zurück, F12 trennt.
-- **Maus wie ein Stick, nur besser.** Kurve, radiale Anti-Deadzone, Beschleunigung, Glättung und ein ADS-Faktor beim Zielen (L2). Alles pro Profil im Tab „Maus“ einstellbar.
-- **Profile und Vorlagen.** Fertige Belegungen für Shooter, GTA (zu Fuß und im Fahrzeug) und Menüs. Profile wechselst du per Taste, Belegungen änderst du im Tab „Profile & Tasten“.
+- **Maus wie ein Stick, nur besser.** Kurve, radiale Anti-Deadzone, Beschleunigung, Glättung und ein ADS-Faktor beim Zielen (L2). Pro Profil per Schieberegler, mit einer Kurve, die zeigt, was der Stick tut.
+- **Profile und Vorlagen.** Fertige Belegungen für Shooter, GTA (zu Fuß und im Fahrzeug) und Menüs. Profile wechselst du per Taste.
+- **Belegen mit einem Klick.** Eine gezeichnete Tastatur und Maus zeigt, was wo liegt: Taste anklicken, PS5-Funktion wählen.
 - **PS5 ein- und ausschalten.** Aus dem Ruhemodus wecken, in den Ruhemodus schicken und den Zustand anzeigen, direkt im Fenster.
 - **Tray.** Minimieren legt das Fenster in den Infobereich. Dort per Rechtsklick verbinden, trennen oder beenden, der Tooltip zeigt den Verbindungsstatus. Auf Wunsch startet es im Tray und verbindet sich gleich.
 - **Updates im Programm.** Das Fenster meldet neue Versionen, lädt die EXE von GitHub, prüft die SHA-256 und startet neu.
+
+## Fenster
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screenshots/setup.png" alt="Koppeln in drei Schritten"><br><b>Koppeln</b><br>Drei Schritte nacheinander.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/keys.png" alt="Gezeichnete Tastatur mit PS5-Funktionen"><br><b>Tasten</b><br>Taste anklicken, PS5-Funktion wählen.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screenshots/mouse.png" alt="Schieberegler und Kennlinie"><br><b>Maus</b><br>Schieberegler und eine Kurve, die sich mitbewegt.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/settings.png" alt="Einstellungen"><br><b>Einstellungen</b><br>Startoptionen, Tastenkürzel, Updates.</td>
+  </tr>
+</table>
 
 ## Installation
 
@@ -45,10 +74,10 @@ Voraussetzung: Windows 10 oder 11, PS5 im selben Netz, unter Einstellungen › S
 
 ## Erste Schritte
 
-1. **Koppeln** (Tab „Verbindung“): „Sony-Anmeldung öffnen“, im Browser anmelden, die Adresse der Seite „redirect“ einfügen und „Account-ID holen“. Dann an der PS5 unter Einstellungen › System › Remote-Wiedergabe › Gerät verknüpfen den Code ablesen, die gefundene PS5 wählen, Code eintragen und „Koppeln“.
+1. **Koppeln** (Seite „Start“): „Sony-Anmeldung öffnen“, im Browser anmelden, die Adresse der Seite „redirect“ einfügen und „Weiter“. Die gefundene PS5 wählen, an der PS5 unter Einstellungen › System › Remote-Wiedergabe › Gerät verknüpfen den Code ablesen, eintragen und „Koppeln“.
 2. **Verbinden:** „Verbinden“ drücken. Ist die PS5 im Ruhemodus, weckt das Programm sie. Sobald die Verbindung steht, steuern Maus und Tastatur die Konsole.
 3. **Freigeben:** F8 gibt Maus und Tastatur zurück an Windows, F8 oder „Steuerung übernehmen“ holt sie wieder. F12 trennt.
-4. **Anpassen:** Unter „Profile & Tasten“ eine Vorlage wählen oder Tasten belegen, unter „Maus“ Empfindlichkeit und Kurve einstellen. Änderungen werden gespeichert und gelten ab der nächsten Verbindung.
+4. **Anpassen:** Unter „Tasten“ eine Vorlage wählen oder Tasten anklicken, unter „Maus“ Empfindlichkeit und Kurve einstellen. Änderungen werden gespeichert und gelten ab der nächsten Verbindung.
 
 ### Standardbelegung (Shooter)
 
@@ -112,6 +141,12 @@ cargo fmt
 cargo clippy --all-targets -- -D warnings
 cargo test
 cd gui && cargo build --release
+```
+
+Screenshots für die README (geht auch unter Linux, mit Beispieldaten; Szenen `start`, `setup`, `keys`, `mouse`, `settings`):
+
+```sh
+cd gui && cargo run --release -- --scene start --snap ../assets/screenshots/start.png --theme dark
 ```
 
 Neue Version: Version in `Cargo.toml` und `gui/Cargo.toml` erhöhen, dann den Workflow „Release“ mit dem passenden Tag (z. B. `v0.2.1`) starten. Er bricht ab, wenn Tag und Version nicht zusammenpassen.
