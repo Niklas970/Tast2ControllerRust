@@ -39,9 +39,17 @@ jobs:
           Copy-Item gui/target/release/tast2controller.exe tast2controller.exe
           $h = (Get-FileHash tast2controller.exe -Algorithm SHA256).Hash.ToLower()
           "$h  tast2controller.exe" | Out-File -Encoding ascii tast2controller.exe.sha256
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $v = "${{ inputs.tag }}".TrimStart('v')
+          $setup = "Tast2ControllerRust_${v}_x64-setup.exe"
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 "/DVERSION=$v" "/DEXE=$PWD\tast2controller.exe" "/DOUTFILE=$PWD\$setup" installer\tast2controller.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "SETUP=$setup" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
       - name: Publish release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ inputs.tag }}" --target "${{ github.sha }}" tast2controller.exe tast2controller.exe.sha256 --title "${{ inputs.tag }}" --notes "Unsigned Windows build (verify the SHA-256 in the .sha256 file). Early development, not yet tested on a real PS5. Use only in story or offline games."
+          gh release create "${{ inputs.tag }}" --target "${{ github.sha }}" tast2controller.exe tast2controller.exe.sha256 $env:SETUP --title "${{ inputs.tag }}" --notes "Unsigned Windows build: the setup installs for your user, tast2controller.exe runs without installing (verify the SHA-256 in the .sha256 file). Early development, not yet tested on a real PS5. Use only in story or offline games."

@@ -1309,7 +1309,7 @@ dependencies = [
 
 [[package]]
 name = "tast2controller"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -1328,7 +1328,7 @@ dependencies = [
 
 [[package]]
 name = "tast2controller-core"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "aes",
  "aes-gcm",
@@ -1345,7 +1345,7 @@ dependencies = [
 
 [[package]]
 name = "tast2controller-input"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "serde",
  "toml",

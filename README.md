@@ -41,12 +41,17 @@ As of December 2026.
 
 ## What it does
 
-- **One EXE, no setup.** Without arguments it opens the window, with arguments it is a command line tool.
+- **Setup or a single EXE.** Install for your user, or just start `tast2controller.exe`. Without arguments it opens the window, with arguments it is a command line tool.
 - **Pairing without an IP.** It finds the PS5 on the network and finds it again after its IP changes. You sign in to Sony yourself in your browser; the program never sees your password.
 - **Play in the window.** After "Connect", mouse and keyboard control the PS5 and the cursor stays inside the window. F8 releases them or takes them back, F12 disconnects.
 - **Mouse as a stick, done well.** Curve, radial anti-deadzone, acceleration, smoothing and an ADS factor while aiming (L2), set per profile with sliders, next to a curve that shows what the stick does.
 - **Profiles and templates.** Ready-made layouts for shooters, GTA (on foot and driving) and menus. Switch profiles with a key.
-- **Bind with one click.** A drawn keyboard and mouse show what sits where: click a key, pick the PS5 function.
+- **Bind with one click.** A drawn keyboard and mouse show what sits where: click a key, pick the PS5 function, and choose toggle or turbo.
+- **Cheat sheet.** The whole layout, large, as a page or in its own window on a second screen. A small overlay can show the active profile.
+- **Live view.** A drawn controller shows what is being sent to the PS5.
+- **Mouse assistant.** A few questions about how the camera behaves adjust the mouse settings.
+- **Profiles to share.** Create, copy, rename, export and import profiles as files.
+- **German or English, light or dark,** with a choice of accent colours.
 - **Turn the PS5 on and off.** Wake it from rest mode, send it to rest mode and see its state, right in the window.
 - **Tray.** Minimizing puts the window in the notification area. Right-click to connect, disconnect or quit; the tooltip shows the connection state. It can start in the tray and connect right away.
 - **In-app updates.** The window reports new versions, downloads the EXE from GitHub, checks its SHA-256 and restarts.
@@ -60,23 +65,25 @@ As of December 2026.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="assets/screenshots/mouse.png" alt="Sliders and response curve"><br><b>Mouse</b><br>Sliders and a live curve.</td>
-    <td width="50%" valign="top"><img src="assets/screenshots/settings.png" alt="Settings"><br><b>Settings</b><br>Start options, shortcuts, updates.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/settings.png" alt="Settings"><br><b>Settings</b><br>Language, colours, start options, updates.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screenshots/sheet.png" alt="Cheat sheet"><br><b>Cheat sheet</b><br>The layout to read off while playing.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/live.png" alt="Live controller view"><br><b>Live</b><br>What is sent to the PS5 right now.</td>
   </tr>
 </table>
 
-The window is in German for now.
+The screenshots show the German window; switch to English under "Einstellungen" (Settings).
 
 ## Installation
 
-1. Download `tast2controller.exe` from [Releases](https://github.com/Niklas970/Tast2ControllerRust/releases/latest) and put it in a folder of its own.
-2. The EXE is not signed, so Windows SmartScreen warns: "More info" → "Run anyway". The SHA-256 is in `tast2controller.exe.sha256`.
+1. From [Releases](https://github.com/Niklas970/Tast2ControllerRust/releases/latest), download the setup `Tast2ControllerRust_*_x64-setup.exe` (from version 0.3.0; no administrator rights needed), or `tast2controller.exe` and put it in a folder of its own.
+2. Neither is signed, so Windows SmartScreen warns: "More info" → "Run anyway". The SHA-256 is in `tast2controller.exe.sha256`.
 3. Start it. From then on it fetches new versions itself.
 
 Requirements: Windows 10 or 11, the PS5 on the same network with Settings › System › Remote Play › "Enable Remote Play" on. To wake it from rest mode, also turn on "Enable Turning On PS5 from Network" under Power Saving.
 
 ## Getting started
-
-The window is in German for now; the button names below are translations ("Verbinden" = Connect, "Steuerung übernehmen" = Take control, "Koppeln" = Pair, "Tasten" = Keys, "Maus" = Mouse).
 
 1. **Pair** ("Start" page): "Open Sony sign-in", sign in in your browser, paste the address of the "redirect" page and press "Next". Pick the PS5 that was found, read the code on the PS5 under Settings › System › Remote Play › Link Device, enter it and press "Pair".
 2. **Connect:** press "Connect". If the PS5 is in rest mode, the program wakes it. Once connected, mouse and keyboard control the console.
@@ -147,7 +154,7 @@ cargo test
 cd gui && cargo build --release
 ```
 
-Screenshots for the README (works on Linux too, with demo data; scenes `start`, `setup`, `keys`, `mouse`, `settings`):
+Screenshots for the README (works on Linux too, with demo data; scenes `start`, `setup`, `keys`, `mouse`, `sheet`, `live`, `settings`):
 
 ```sh
 cd gui && cargo run --release -- --scene start --snap ../assets/screenshots/start.png --theme dark

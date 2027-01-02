@@ -41,12 +41,17 @@ Stand Dezember 2026.
 
 ## Was es kann
 
-- **Eine EXE, kein Setup.** Ohne Argumente öffnet sich das Fenster, mit Argumenten ist es ein Kommandozeilen-Werkzeug.
+- **Setup oder einzelne EXE.** Für deinen Benutzer installieren oder einfach `tast2controller.exe` starten. Ohne Argumente öffnet sich das Fenster, mit Argumenten ist es ein Kommandozeilen-Werkzeug.
 - **Koppeln ohne IP.** Das Programm findet die PS5 im Netz und findet sie nach einem IP-Wechsel wieder. Die Anmeldung bei Sony machst du selbst im Browser, dein Passwort sieht das Programm nie.
 - **Steuern im Fenster.** Nach „Verbinden“ steuern Maus und Tastatur die PS5, der Mauszeiger bleibt im Fenster. F8 gibt beides frei oder holt es zurück, F12 trennt.
 - **Maus wie ein Stick, nur besser.** Kurve, radiale Anti-Deadzone, Beschleunigung, Glättung und ein ADS-Faktor beim Zielen (L2). Pro Profil per Schieberegler, mit einer Kurve, die zeigt, was der Stick tut.
 - **Profile und Vorlagen.** Fertige Belegungen für Shooter, GTA (zu Fuß und im Fahrzeug) und Menüs. Profile wechselst du per Taste.
-- **Belegen mit einem Klick.** Eine gezeichnete Tastatur und Maus zeigt, was wo liegt: Taste anklicken, PS5-Funktion wählen.
+- **Belegen mit einem Klick.** Eine gezeichnete Tastatur und Maus zeigt, was wo liegt: Taste anklicken, PS5-Funktion wählen, auf Wunsch mit Umschalten oder Dauerfeuer.
+- **Spickzettel.** Die ganze Belegung groß, als Seite oder in einem eigenen Fenster auf dem zweiten Bildschirm. Ein kleines Overlay kann das aktive Profil zeigen.
+- **Live-Anzeige.** Ein gezeichneter Controller zeigt, was an die PS5 geht.
+- **Maus-Assistent.** Ein paar Fragen dazu, wie sich die Kamera verhält, stellen die Maus ein.
+- **Profile zum Teilen.** Anlegen, kopieren, umbenennen, als Datei exportieren und importieren.
+- **Deutsch oder Englisch, hell oder dunkel,** mit wählbarer Farbe.
 - **PS5 ein- und ausschalten.** Aus dem Ruhemodus wecken, in den Ruhemodus schicken und den Zustand anzeigen, direkt im Fenster.
 - **Tray.** Minimieren legt das Fenster in den Infobereich. Dort per Rechtsklick verbinden, trennen oder beenden, der Tooltip zeigt den Verbindungsstatus. Auf Wunsch startet es im Tray und verbindet sich gleich.
 - **Updates im Programm.** Das Fenster meldet neue Versionen, lädt die EXE von GitHub, prüft die SHA-256 und startet neu.
@@ -60,14 +65,18 @@ Stand Dezember 2026.
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="assets/screenshots/mouse.png" alt="Schieberegler und Kennlinie"><br><b>Maus</b><br>Schieberegler und eine Kurve, die sich mitbewegt.</td>
-    <td width="50%" valign="top"><img src="assets/screenshots/settings.png" alt="Einstellungen"><br><b>Einstellungen</b><br>Startoptionen, Tastenkürzel, Updates.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/settings.png" alt="Einstellungen"><br><b>Einstellungen</b><br>Sprache, Farben, Startoptionen, Updates.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/screenshots/sheet.png" alt="Spickzettel"><br><b>Spickzettel</b><br>Die Belegung zum Ablesen beim Spielen.</td>
+    <td width="50%" valign="top"><img src="assets/screenshots/live.png" alt="Live-Anzeige des Controllers"><br><b>Live</b><br>Was gerade an die PS5 geht.</td>
   </tr>
 </table>
 
 ## Installation
 
-1. `tast2controller.exe` aus den [Releases](https://github.com/Niklas970/Tast2ControllerRust/releases/latest) laden und in einen eigenen Ordner legen.
-2. Die EXE ist nicht signiert, Windows SmartScreen warnt daher: „Weitere Informationen“ → „Trotzdem ausführen“. Die SHA-256 steht in `tast2controller.exe.sha256`.
+1. Aus den [Releases](https://github.com/Niklas970/Tast2ControllerRust/releases/latest) das Setup `Tast2ControllerRust_*_x64-setup.exe` laden (ab Version 0.3.0, ohne Admin-Rechte) oder `tast2controller.exe` in einen eigenen Ordner legen.
+2. Beides ist nicht signiert, Windows SmartScreen warnt daher: „Weitere Informationen“ → „Trotzdem ausführen“. Die SHA-256 steht in `tast2controller.exe.sha256`.
 3. Starten. Weitere Versionen holt das Programm danach selbst.
 
 Voraussetzung: Windows 10 oder 11, PS5 im selben Netz, unter Einstellungen › System › Remote-Wiedergabe „Remote-Wiedergabe aktivieren“ an. Zum Wecken aus dem Ruhemodus außerdem unter Energiesparen „Einschalten der PS5 über das Netzwerk“.
@@ -143,7 +152,7 @@ cargo test
 cd gui && cargo build --release
 ```
 
-Screenshots für die README (geht auch unter Linux, mit Beispieldaten; Szenen `start`, `setup`, `keys`, `mouse`, `settings`):
+Screenshots für die README (geht auch unter Linux, mit Beispieldaten; Szenen `start`, `setup`, `keys`, `mouse`, `sheet`, `live`, `settings`):
 
 ```sh
 cd gui && cargo run --release -- --scene start --snap ../assets/screenshots/start.png --theme dark
