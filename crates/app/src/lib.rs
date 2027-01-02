@@ -2,10 +2,12 @@
 // Several APIs are only used by the settings window.
 #![allow(dead_code)]
 
+pub mod autostart;
 pub mod cli;
 pub mod config;
 pub mod input;
 pub mod power;
+pub mod profiles;
 pub mod psn;
 #[cfg(windows)]
 pub mod runner;
