@@ -5,9 +5,17 @@
 //! On other systems than Windows the window only exists as a preview with demo data, to render
 //! screenshots: `cargo run --release -- --scene start --snap start.png --theme dark`.
 
+mod i18n;
+mod keyboard;
+mod keys;
+mod live;
 mod logic;
+mod mouse;
 mod platform;
+mod sheet;
+mod theme;
 mod view;
+mod widgets;
 
 fn main() {
     #[cfg(windows)]

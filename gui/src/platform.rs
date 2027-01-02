@@ -15,6 +15,7 @@ pub(crate) use stub::*;
 mod stub {
     use anyhow::{Result, bail};
     use tast2controller::config::Config;
+    use tast2controller::controller::{ControllerState, button};
 
     pub(crate) enum CaptureIn {
         Window(isize),
@@ -50,6 +51,25 @@ mod stub {
         }
         pub(crate) fn is_finished(&self) -> bool {
             false
+        }
+        /// A running session for the screenshot scenes.
+        pub(crate) fn demo() -> Runner {
+            Runner
+        }
+        pub(crate) fn active_profile(&self) -> String {
+            "shooter".into()
+        }
+        /// A made-up state for the screenshot of the live page.
+        pub(crate) fn controller_state(&self) -> ControllerState {
+            ControllerState {
+                buttons: button::CROSS | button::L1,
+                r2: 255,
+                l2: 90,
+                left_y: -30000,
+                right_x: 18000,
+                right_y: -9000,
+                ..ControllerState::default()
+            }
         }
         pub(crate) fn run_state(&self) -> RunState {
             RunState { phase: Phase }

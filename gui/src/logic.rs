@@ -4,15 +4,17 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use rune::{AppHandle, TextEdit};
-use tast2controller::config::{Binding, Config};
-use tast2controller::input::keys;
+use rune::{AppHandle, FileDialogOptions, TextEdit, Tx};
+use tast2controller::config::{Binding, BindingDetail, Config};
 use tast2controller::input::mapper::Mapper;
 use tast2controller::power::{self, Power};
 use tast2controller::regist::FoundConsole;
-use tast2controller::{DISCOVER_WAIT, cli, pick_for_pairing, psn, regist, resolve_host, templates, update};
+use tast2controller::controller::ControllerState;
+use tast2controller::{DISCOVER_WAIT, autostart, cli, pick_for_pairing, profiles, psn, regist, resolve_host, templates, update};
 use tast2controller_input::MouseConfig;
 
+use crate::i18n::{set_language, tr};
+use crate::keyboard::{bound_in};
 use crate::platform::{CaptureIn, Runner, tray, windows};
 
 pub(crate) static HANDLE: OnceLock<AppHandle<State>> = OnceLock::new();
@@ -22,6 +24,8 @@ pub(crate) enum Tab {
     Start,
     Keys,
     Mouse,
+    Live,
+    Sheet,
     Settings,
 }
 
@@ -38,14 +42,15 @@ pub(crate) enum PowerView {
 impl PowerView {
     pub(crate) fn label(&self) -> String {
         match self {
-            PowerView::Unknown => "Zustand unbekannt".into(),
-            PowerView::On => "Eingeschaltet".into(),
-            PowerView::Rest => "Im Ruhemodus".into(),
-            PowerView::Waking => "Wird eingeschaltet …".into(),
-            PowerView::Unreachable(e) => format!("Nicht erreichbar: {e}"),
+            PowerView::Unknown => tr("Zustand unbekannt", "State unknown").into(),
+            PowerView::On => tr("Eingeschaltet", "On").into(),
+            PowerView::Rest => tr("Im Ruhemodus", "In rest mode").into(),
+            PowerView::Waking => tr("Wird eingeschaltet …", "Waking up …").into(),
+            PowerView::Unreachable(e) => format!("{}: {e}", tr("Nicht erreichbar", "Not reachable")),
         }
     }
 }
+
 
 pub(crate) struct State {
     /// The config as last loaded or saved; the window saves by itself when `cfg` differs.
@@ -76,6 +81,19 @@ pub(crate) struct State {
     /// The key picked on the drawn keyboard (its config name).
     pub(crate) key: Option<&'static str>,
     pub(crate) templates_open: bool,
+    /// Name typed for a new or renamed profile.
+    pub(crate) profile_name: TextEdit,
+    /// The open question of the mouse assistant.
+    pub(crate) assistant: Option<usize>,
+    /// What the virtual controller sends right now.
+    pub(crate) live: ControllerState,
+    /// The profile active in the running session.
+    pub(crate) live_profile: String,
+    /// Size of the area the cheat sheet can fill.
+    pub(crate) sheet_area: (f32, f32),
+    pub(crate) autostart: bool,
+    /// The cheat sheet window and the overlay.
+    pub(crate) floats: crate::sheet::Floats,
     // self-update
     pub(crate) update: Option<update::Release>,
     pub(crate) updating: bool,
@@ -100,8 +118,9 @@ impl Default for State {
                 Err(e) => (Config::default_config(), format!("Config nicht geladen: {e:#}")),
             }
         } else {
-            (Config::default_config(), "Noch keine Config: zuerst die PS5 koppeln.".into())
+            (Config::default_config(), tr("Noch keine Config: zuerst die PS5 koppeln.", "No config yet: pair the PS5 first.").into())
         };
+        set_language(&cfg.ui.language);
         let host = TextEdit::new(cfg.console.host.clone());
         State {
             saved: cfg.to_text().unwrap_or_default(),
@@ -111,7 +130,7 @@ impl Default for State {
             path,
             cfg,
             runner: None,
-            status: "Nicht verbunden".into(),
+            status: tr("Nicht verbunden", "Not connected").into(),
             message,
             tab: Tab::Start,
             sel: 0,
@@ -124,6 +143,13 @@ impl Default for State {
             searching: false,
             key: None,
             templates_open: false,
+            profile_name: TextEdit::new(""),
+            assistant: None,
+            live: ControllerState::default(),
+            live_profile: String::new(),
+            sheet_area: (800.0, 500.0),
+            autostart: autostart::enabled(),
+            floats: Default::default(),
             update: None,
             updating: false,
             capture_ready: false,
@@ -169,7 +195,7 @@ pub(crate) fn autosave(s: &mut State) {
         Ok(()) => s.saved = text,
         Err(e) => {
             s.saved = text; // don't retry every half second; the next change tries again
-            s.message = format!("Speichern fehlgeschlagen: {e:#}");
+            s.message = format!("{}: {e:#}", tr("Speichern fehlgeschlagen", "Saving failed"));
         }
     }
 }
@@ -194,11 +220,15 @@ pub(crate) fn start(s: &mut State) {
         Ok(r) => {
             s.runner = Some(r);
             s.message = format!(
-                "Verbindung wird aufgebaut. {} gibt Maus und Tastatur frei oder holt sie zurück, {} trennt.",
-                s.cfg.input.capture_toggle, s.cfg.input.quit
+                "{} {} {} {} {}.",
+                tr("Verbindung wird aufgebaut.", "Connecting."),
+                s.cfg.input.capture_toggle,
+                tr("gibt Maus und Tastatur frei,", "releases mouse and keyboard,"),
+                s.cfg.input.quit,
+                tr("trennt", "disconnects")
             );
         }
-        Err(e) => s.message = format!("Start fehlgeschlagen: {e:#}"),
+        Err(e) => s.message = format!("{}: {e:#}", tr("Start fehlgeschlagen", "Could not start")),
     }
 }
 
@@ -229,7 +259,7 @@ pub(crate) fn init_window(s: &mut State, tries: u32) {
     if let Err(e) = tray::hide_on_minimize(hwnd) {
         log::warn!("minimize to tray: {e:#}");
     }
-    match tray::Tray::spawn("Tast2ControllerRust: nicht verbunden", on_tray) {
+    match tray::Tray::spawn("Tast2ControllerRust", on_tray) {
         Ok(t) => s.tray = Some(t),
         Err(e) => log::warn!("tray icon: {e:#}"),
     }
@@ -266,6 +296,9 @@ pub(crate) fn on_tray(ev: tray::TrayEvent) {
 pub(crate) fn take_input(s: &mut State) {
     if let Some(r) = &s.runner {
         r.set_capture(true);
+        if s.cfg.ui.sheet_on_play {
+            s.tab = Tab::Sheet;
+        }
     }
 }
 
@@ -274,7 +307,7 @@ pub(crate) fn stop(s: &mut State) {
         r.request_stop();
         let _ = r.stop_and_wait();
     }
-    s.status = "Nicht verbunden".into();
+    s.status = tr("Nicht verbunden", "Not connected").into();
     s.capturing = false;
 }
 
@@ -286,7 +319,7 @@ pub(crate) fn later(f: impl FnOnce(&mut State) + Send + 'static) {
 
 pub(crate) fn open_login(s: &mut State) {
     match psn::open_login_page() {
-        Ok(()) => s.message = "Melde dich im Browser bei Sony an, kopiere danach die Adresse der Seite „redirect“.".into(),
+        Ok(()) => s.message = tr("Melde dich im Browser bei Sony an, kopiere danach die Adresse der Seite „redirect“.", "Sign in at Sony in your browser, then copy the address of the “redirect” page.").into(),
         Err(e) => s.message = format!("{e:#}"),
     }
 }
@@ -303,7 +336,7 @@ pub(crate) fn fetch_account(s: &mut State) {
         }
     };
     s.busy = true;
-    s.message = "Frage Sony nach der Account-ID …".into();
+    s.message = tr("Frage Sony nach der Account-ID …", "Asking Sony for the account ID …").into();
     std::thread::spawn(move || {
         let res = psn::account_id_from_code(&code);
         later(move |s| {
@@ -312,7 +345,7 @@ pub(crate) fn fetch_account(s: &mut State) {
                 Ok(id) => {
                     s.account = Some(id.number);
                     s.redirect = TextEdit::new("");
-                    s.message = "Account-ID geholt. Jetzt den Code der PS5 eintragen.".into();
+                    s.message = tr("Account-ID geholt. Jetzt den Code der PS5 eintragen.", "Got the account ID. Now enter the PS5 code.").into();
                 }
                 Err(e) => s.message = format!("{e:#}"),
             }
@@ -325,27 +358,27 @@ pub(crate) fn pair(s: &mut State) {
         return;
     }
     let Some(account) = s.account else {
-        s.message = "Erst die Account-ID holen (Schritt 1).".into();
+        s.message = tr("Erst die Account-ID holen (Schritt 1).", "Get the account ID first (step 1).").into();
         return;
     };
     let Ok(pin) = s.pin.text.trim().parse::<u32>() else {
-        s.message = "Der Code besteht aus den 8 Ziffern, die die PS5 anzeigt.".into();
+        s.message = tr("Der Code besteht aus den 8 Ziffern, die die PS5 anzeigt.", "The code is the 8 digits the PS5 shows.").into();
         return;
     };
     let host = s.host.text.trim().to_string();
     if host.is_empty() {
         s.message = match pick_for_pairing(&s.found) {
-            Ok(_) => "Bitte die PS5 oben auswählen.".into(),
+            Ok(_) => tr("Bitte die PS5 oben auswählen.", "Please pick the PS5 above.").into(),
             Err(_) if s.found.is_empty() => {
-                "Keine PS5 gefunden: „PS5 suchen“ drücken oder die IP-Adresse eintragen.".into()
+                tr("Keine PS5 gefunden: „PS5 suchen“ drücken oder die IP-Adresse eintragen.", "No PS5 found: press “Find PS5” or enter its IP address.").into()
             }
-            Err(_) => "Bitte die PS5 oben auswählen (sie muss eingeschaltet sein).".into(),
+            Err(_) => tr("Bitte die PS5 oben auswählen (sie muss eingeschaltet sein).", "Please pick the PS5 above (it must be on).").into(),
         };
         return;
     }
     let path = s.path.clone();
     s.busy = true;
-    s.message = "Koppeln …".into();
+    s.message = tr("Koppeln …", "Pairing …").into();
     std::thread::spawn(move || {
         let res = (|| -> anyhow::Result<Config> {
             let ip = resolve_host(&host)?;
@@ -361,10 +394,10 @@ pub(crate) fn pair(s: &mut State) {
                     s.pin = TextEdit::new("");
                     s.saved = s.cfg.to_text().unwrap_or_default();
                     s.pairing_open = false;
-                    s.message = "Gekoppelt. Du kannst jetzt verbinden.".into();
+                    s.message = tr("Gekoppelt. Du kannst jetzt verbinden.", "Paired. You can connect now.").into();
                     check_power(s);
                 }
-                Err(e) => s.message = format!("Koppeln fehlgeschlagen: {e:#}"),
+                Err(e) => s.message = format!("{}: {e:#}", tr("Koppeln fehlgeschlagen", "Pairing failed")),
             }
         });
     });
@@ -389,11 +422,11 @@ pub(crate) fn search(s: &mut State) {
                         s.host = TextEdit::new(c.ip.to_string());
                     }
                     if found.is_empty() {
-                        s.message = "Keine PS5 im Netzwerk gefunden. Ist sie an und im selben Netz? Sonst die IP unten eintragen.".into();
+                        s.message = tr("Keine PS5 im Netzwerk gefunden. Ist sie an und im selben Netz? Sonst die IP eintragen.", "No PS5 found on the network. Is it on and on the same network? Otherwise enter its IP.").into();
                     }
                     s.found = found;
                 }
-                Err(e) => s.message = format!("Suche fehlgeschlagen: {e:#}"),
+                Err(e) => s.message = format!("{}: {e:#}", tr("Suche fehlgeschlagen", "Search failed")),
             }
         });
     });
@@ -439,7 +472,7 @@ pub(crate) fn wake(s: &mut State) {
                     let _ = power::wake(&cfg);
                 }
             }
-            anyhow::bail!("die PS5 ist nicht aufgewacht (Einstellungen › System › Energiesparen › „Einschalten der PS5 über das Netzwerk aktivieren“ an?)")
+            anyhow::bail!(tr("die PS5 ist nicht aufgewacht (Einstellungen › System › Energiesparen › „Einschalten der PS5 über das Netzwerk aktivieren“ an?)", "the PS5 did not wake (is Settings › System › Power Saving › “Enable Turning On PS5 from Network” on?)"))
         })();
         later(move |s| {
             s.power_busy = false;
@@ -447,7 +480,7 @@ pub(crate) fn wake(s: &mut State) {
                 Ok(p) => s.power = p,
                 Err(e) => {
                     s.power = PowerView::Unknown;
-                    s.message = format!("Einschalten fehlgeschlagen: {e:#}");
+                    s.message = format!("{}: {e:#}", tr("Einschalten fehlgeschlagen", "Waking failed"));
                 }
             }
         });
@@ -468,14 +501,14 @@ pub(crate) fn rest(s: &mut State) {
             s.power_busy = false;
             match res {
                 Ok(_) => s.power = PowerView::Rest,
-                Err(e) => s.message = format!("Ruhemodus fehlgeschlagen: {e:#}"),
+                Err(e) => s.message = format!("{}: {e:#}", tr("Ruhemodus fehlgeschlagen", "Rest mode failed")),
             }
         });
     });
 }
 
 pub(crate) fn console_label(c: &FoundConsole) -> String {
-    format!("{} · {} · {}", c.name, c.ip, if c.awake { "an" } else { "Ruhemodus" })
+    format!("{} · {} · {}", c.name, c.ip, if c.awake { tr("an", "on") } else { tr("Ruhemodus", "rest mode") })
 }
 
 pub(crate) fn install_update(s: &mut State) {
@@ -485,7 +518,7 @@ pub(crate) fn install_update(s: &mut State) {
     }
     stop(s);
     s.updating = true;
-    s.message = format!("Lade {} …", rel.tag);
+    s.message = format!("{} {} …", tr("Lade", "Downloading"), rel.tag);
     std::thread::spawn(move || {
         let res = update::install(&rel).and_then(|exe| update::restart(&exe));
         match res {
@@ -493,17 +526,10 @@ pub(crate) fn install_update(s: &mut State) {
             Ok(()) => std::process::exit(0),
             Err(e) => later(move |s| {
                 s.updating = false;
-                s.message = format!("Update fehlgeschlagen: {e:#}");
+                s.message = format!("{}: {e:#}", tr("Update fehlgeschlagen", "Update failed"));
             }),
         }
     });
-}
-
-pub(crate) fn action_label(b: &Binding) -> String {
-    match b {
-        Binding::Simple(a) => a.clone(),
-        Binding::Detailed(d) => d.action.clone(),
-    }
 }
 
 pub(crate) fn apply_template(s: &mut State, n: usize) {
@@ -517,14 +543,14 @@ pub(crate) fn apply_template(s: &mut State, n: usize) {
                 s.sel = i;
             }
             s.message = if replaced.is_empty() {
-                format!("Vorlage „{}“ hinzugefügt.", tp.label)
+                format!("{} „{}“", tr("Vorlage hinzugefügt:", "Template added:"), tp.label)
             } else {
-                format!("Vorlage „{}“ übernommen, ersetzt: {}.", tp.label, replaced.join(", "))
+                format!("{} „{}“ ({} {})", tr("Vorlage übernommen:", "Template applied:"), tp.label, tr("ersetzt:", "replaced:"), replaced.join(", "))
             };
         }
         Err(e) => {
             s.cfg.profiles = before;
-            s.message = format!("Vorlage passt nicht zur Config: {e:#}");
+            s.message = format!("{}: {e:#}", tr("Vorlage passt nicht zur Config", "Template does not fit the config"));
         }
     }
 }
@@ -532,20 +558,20 @@ pub(crate) fn apply_template(s: &mut State, n: usize) {
 pub(crate) fn remove_profile(s: &mut State) {
     let i = sel_index(s);
     if s.cfg.profiles.len() <= 1 {
-        s.message = "Das letzte Profil bleibt stehen.".into();
+        s.message = tr("Das letzte Profil bleibt stehen.", "The last profile stays.").into();
         return;
     }
     let removed = s.cfg.profiles.remove(i);
     if let Err(e) = Mapper::new(&s.cfg) {
         s.cfg.profiles.insert(i, removed);
-        s.message = format!("Profil wird noch gebraucht: {e:#}");
+        s.message = format!("{}: {e:#}", tr("Profil wird noch gebraucht", "Profile is still in use"));
         return;
     }
     if s.cfg.input.start_profile.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(&removed.name)) {
         s.cfg.input.start_profile = None;
     }
     s.sel = i.saturating_sub(1);
-    s.message = format!("Profil „{}“ gelöscht.", removed.name);
+    s.message = format!("{} „{}“", tr("Profil gelöscht:", "Profile deleted:"), removed.name);
 }
 
 pub(crate) fn check_update(s: &mut State) {
@@ -559,22 +585,20 @@ pub(crate) fn check_update(s: &mut State) {
             s.checking = false;
             match res {
                 Ok(Some(rel)) => s.update = Some(rel),
-                Ok(None) => s.message = "Du hast die neueste Version.".into(),
-                Err(e) => s.message = format!("Update-Prüfung fehlgeschlagen: {e:#}"),
+                Ok(None) => s.message = tr("Du hast die neueste Version.", "You have the latest version.").into(),
+                Err(e) => s.message = format!("{}: {e:#}", tr("Update-Prüfung fehlgeschlagen", "Update check failed")),
             }
         });
     });
 }
 
-/// The binding of `key` in the shown profile, under whatever spelling the config uses.
+/// The binding of `key` in the shown profile.
 pub(crate) fn bound<'a>(s: &'a State, key: &str) -> Option<(&'a String, &'a Binding)> {
-    let p = s.cfg.profiles.get(sel_index(s))?;
-    let want = keys::parse(key)?;
-    p.bind.iter().find(|(input, _)| keys::parse(input) == Some(want))
+    bound_in(s.cfg.profiles.get(sel_index(s))?, key)
 }
 
-/// Binds `key` to `action` (`None` removes it); keeps the old binding when the result is invalid.
-pub(crate) fn bind(s: &mut State, key: &str, action: Option<String>) {
+/// Changes the binding of `key`; keeps the old one when the result would be invalid.
+fn change_binding(s: &mut State, key: &str, new: Option<Binding>) {
     let old_name = bound(s, key).map(|(n, _)| n.clone());
     let i = sel_index(s);
     let Some(p) = s.cfg.profiles.get_mut(i) else { return };
@@ -582,16 +606,161 @@ pub(crate) fn bind(s: &mut State, key: &str, action: Option<String>) {
     if let Some(n) = old_name {
         p.bind.remove(&n);
     }
-    if let Some(a) = action {
-        p.bind.insert(key.to_string(), Binding::Simple(a));
+    if let Some(b) = new {
+        p.bind.insert(key.to_string(), b);
     }
     match Mapper::new(&s.cfg) {
-        Ok(_) => s.message = "Gespeichert, gilt ab der nächsten Verbindung.".into(),
+        Ok(_) => s.message = tr("Gespeichert, gilt ab der nächsten Verbindung.", "Saved, applies from the next connection.").into(),
         Err(e) => {
             if let Some(p) = s.cfg.profiles.get_mut(i) {
                 p.bind = before;
             }
-            s.message = format!("Ungültig: {e:#}");
+            s.message = format!("{}: {e:#}", tr("Ungültig", "Invalid"));
         }
+    }
+}
+
+/// Binds `key` to `action` (`None` removes it).
+pub(crate) fn bind(s: &mut State, key: &str, action: Option<String>) {
+    change_binding(s, key, action.map(Binding::Simple));
+}
+
+fn detail_of(b: &Binding) -> BindingDetail {
+    match b {
+        Binding::Detailed(d) => d.clone(),
+        Binding::Simple(a) => BindingDetail { action: a.clone(), value: None, toggle: false, turbo_hz: None, x: None, y: None, profile: None },
+    }
+}
+
+/// Toggle (press once to hold) or turbo (repeat while held) of a bound key.
+pub(crate) fn set_mode(s: &mut State, key: &str, toggle: bool, turbo: bool) {
+    let Some(mut d) = bound(s, key).map(|(_, b)| detail_of(b)) else { return };
+    d.toggle = toggle;
+    d.turbo_hz = turbo.then_some(d.turbo_hz.unwrap_or(12.0));
+    let simple = !d.toggle && d.turbo_hz.is_none() && d.value.is_none() && d.x.is_none() && d.y.is_none() && d.profile.is_none();
+    let b = if simple { Binding::Simple(d.action) } else { Binding::Detailed(d) };
+    change_binding(s, key, Some(b));
+}
+
+// ------------------------------------------------------------------------------------ profiles
+
+fn added(s: &mut State, result: anyhow::Result<usize>) {
+    match result {
+        Ok(i) => {
+            s.sel = i;
+            s.profile_name = TextEdit::new("");
+            let name = s.cfg.profiles[i].name.clone();
+            s.message = format!("{} „{name}“", tr("Neues Profil:", "New profile:"));
+        }
+        Err(e) => s.message = format!("{e:#}"),
+    }
+}
+
+pub(crate) fn new_profile(s: &mut State) {
+    let typed = s.profile_name.text.clone();
+    let name = if typed.trim().is_empty() { tr("profil", "profile").to_string() } else { typed };
+    let r = profiles::create(&mut s.cfg, &name);
+    added(s, r);
+}
+
+pub(crate) fn copy_profile(s: &mut State) {
+    let i = sel_index(s);
+    let r = profiles::duplicate(&mut s.cfg, i);
+    added(s, r);
+}
+
+pub(crate) fn rename_profile(s: &mut State) {
+    let (i, name) = (sel_index(s), s.profile_name.text.clone());
+    match profiles::rename(&mut s.cfg, i, &name) {
+        Ok(()) => s.profile_name = TextEdit::new(""),
+        Err(e) => s.message = format!("{e:#}"),
+    }
+}
+
+pub(crate) fn export_profile(s: &mut State, tx: &mut Tx) {
+    let i = sel_index(s);
+    let Some(name) = s.cfg.profiles.get(i).map(|p| p.name.clone()) else { return };
+    let text = match profiles::export(&s.cfg, i) {
+        Ok(t) => t,
+        Err(e) => {
+            s.message = format!("{e:#}");
+            return;
+        }
+    };
+    let options = FileDialogOptions { title: tr("Profil speichern", "Save profile").into(), file_name: Some(format!("{name}.toml")), ..Default::default() }
+        .filter("TOML", &["toml"]);
+    tx.save_file(options, move |s: &mut State, result, _| match result {
+        Ok(Some(path)) => match std::fs::write(&path, &text) {
+            Ok(()) => s.message = format!("{} {}", tr("Gespeichert:", "Saved:"), path.display()),
+            Err(e) => s.message = format!("{}: {e}", tr("Speichern fehlgeschlagen", "Saving failed")),
+        },
+        Ok(None) => {}
+        Err(e) => s.message = e.to_string(),
+    });
+}
+
+pub(crate) fn import_profile(_: &mut State, tx: &mut Tx) {
+    let options = FileDialogOptions { title: tr("Profil laden", "Load profile").into(), ..Default::default() }.filter("TOML", &["toml"]);
+    tx.open_file(options, |s: &mut State, result, _| match result {
+        Ok(Some(path)) => {
+            let r = std::fs::read_to_string(&path).map_err(anyhow::Error::from).and_then(|t| profiles::import(&mut s.cfg, &t));
+            added(s, r);
+        }
+        Ok(None) => {}
+        Err(e) => s.message = e.to_string(),
+    });
+}
+
+// ------------------------------------------------------------------------------------ mouse assistant
+
+/// (question, answer a, answer b); each answer nudges the mouse settings.
+pub(crate) type Answer = (&'static str, &'static str, fn(&mut MouseConfig));
+
+pub(crate) struct Question {
+    pub(crate) de: &'static str,
+    pub(crate) en: &'static str,
+    pub(crate) answers: [Answer; 2],
+}
+
+pub(crate) const QUESTIONS: &[Question] = &[
+    Question {
+        de: "Bewege die Maus ganz langsam. Was macht die Kamera?",
+        en: "Move the mouse very slowly. What does the camera do?",
+        answers: [
+            ("Sie bleibt stehen", "It does not move", |m| m.anti_deadzone += 0.03),
+            ("Sie springt los", "It jumps", |m| m.anti_deadzone -= 0.03),
+        ],
+    },
+    Question {
+        de: "Wisch einmal über das Mauspad. Wie weit dreht sich die Kamera?",
+        en: "Swipe once across the mouse pad. How far does the camera turn?",
+        answers: [
+            ("Zu wenig", "Too little", |m| m.sensitivity *= 1.2),
+            ("Zu viel", "Too much", |m| m.sensitivity /= 1.2),
+        ],
+    },
+    Question {
+        de: "Ziele auf etwas Kleines. Wie fühlt es sich an?",
+        en: "Aim at something small. How does it feel?",
+        answers: [
+            ("Zu zittrig", "Too jittery", |m| {
+                m.smoothing_ms += 4.0;
+                m.curve += 0.15;
+            }),
+            ("Zu träge", "Too sluggish", |m| {
+                m.smoothing_ms -= 3.0;
+                m.curve -= 0.15;
+            }),
+        ],
+    },
+];
+
+// ------------------------------------------------------------------------------------ settings
+
+pub(crate) fn set_autostart(s: &mut State) {
+    let on = !s.autostart;
+    match autostart::set(on) {
+        Ok(()) => s.autostart = on,
+        Err(e) => s.message = format!("Autostart: {e:#}"),
     }
 }
