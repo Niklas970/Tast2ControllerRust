@@ -129,6 +129,21 @@ pub struct UiConfig {
     /// Start a session as soon as the program starts.
     #[serde(default)]
     pub connect_on_launch: bool,
+    /// Language of the window: "de" (default) or "en".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub language: String,
+    /// "dark", "light" or "" (follow Windows).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub theme: String,
+    /// Accent colour name; "" is cyan.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub accent: String,
+    /// Small always-on-top window while connected.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub overlay: bool,
+    /// Switch to the cheat sheet when taking control.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sheet_on_play: bool,
 }
 
 #[derive(Deserialize, Serialize, Clone)]

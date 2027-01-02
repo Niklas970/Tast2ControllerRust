@@ -35,7 +35,16 @@ jobs:
       - name: Build the settings window
         working-directory: gui
         run: cargo build --release
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 /DVERSION=0.0.0 "/DEXE=$PWD\gui\target\release\tast2controller.exe" "/DOUTFILE=$PWD\Tast2ControllerRust-setup.exe" installer\tast2controller.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         with:
           name: tast2controller-windows
-          path: gui/target/release/tast2controller.exe
+          path: |
+            gui/target/release/tast2controller.exe
+            Tast2ControllerRust-setup.exe

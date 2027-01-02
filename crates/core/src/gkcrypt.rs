@@ -7,7 +7,8 @@ use aes_gcm::aead::consts::U16;
 use aes_gcm::aead::AeadInOut;
 use aes_gcm::AesGcm;
 use hmac::{Hmac, Mac};
-use k256::elliptic_curve::sec1::ToEncodedPoint;
+use k256::elliptic_curve::sec1::ToSec1Point;
+use k256::elliptic_curve::Generate;
 use sha2::{Digest, Sha256};
 
 pub const BLOCK_SIZE: usize = 16;
@@ -59,7 +60,7 @@ impl GkCrypt {
         data[3..19].copy_from_slice(handshake_key);
         data[19] = 1;
         data[20] = 0;
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(ecdh_secret).expect("hmac key");
+        let mut mac = Hmac::<Sha256>::new_from_slice(ecdh_secret).expect("hmac key");
         mac.update(&data);
         let hmac = mac.finalize().into_bytes();
 
@@ -141,7 +142,7 @@ impl Default for Ecdh {
 impl Ecdh {
     pub fn new() -> Self {
         Self {
-            secret: k256::SecretKey::random(&mut k256::elliptic_curve::rand_core::OsRng),
+            secret: k256::SecretKey::generate(),
         }
     }
 
@@ -154,9 +155,9 @@ impl Ecdh {
 
     /// Returns (uncompressed public key, HMAC-SHA256(handshake_key, public key)).
     pub fn local_pub_key(&self, handshake_key: &[u8; 16]) -> (Vec<u8>, Vec<u8>) {
-        let point = self.secret.public_key().to_encoded_point(false);
+        let point = self.secret.public_key().to_sec1_point(false);
         let key = point.as_bytes().to_vec();
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(handshake_key).expect("hmac key");
+        let mut mac = Hmac::<Sha256>::new_from_slice(handshake_key).expect("hmac key");
         mac.update(&key);
         let sig = mac.finalize().into_bytes().to_vec();
         (key, sig)

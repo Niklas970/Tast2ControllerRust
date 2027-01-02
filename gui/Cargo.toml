@@ -4,7 +4,7 @@
 
 [package]
 name = "tast2controller-gui"
-version = "0.2.3"
+version = "0.3.0"
 edition = "2024"
 license = "AGPL-3.0-only"
 publish = false
@@ -13,7 +13,7 @@ description = "Settings window for Tast2ControllerRust (Rune)"
 [dependencies]
 tast2controller = { path = "../crates/app" }
 # Rune is pre-release: always pin a fixed dev revision.
-rune = { git = "https://github.com/anomalyco/rune", rev = "39301f6793266450a057f270da06b048a689be96" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "39301f6793266450a057f270da06b048a689be96", features = ["native-file-dialog"] }
 anyhow = "1"
 tast2controller-input = { path = "../crates/input" }
 log = "0.4"

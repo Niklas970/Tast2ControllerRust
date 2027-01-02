@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de" data-l="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tast2Controller – mouse and keyboard on the PS5 via Remote Play</title>
+<meta name="description" content="Free, open-source Windows app: play your PS5 with mouse and keyboard over Remote Play, without extra hardware.">
+<link rel="icon" href="assets/tast2controller.svg" type="image/svg+xml">
+<meta property="og:url" content="https://niklas970.github.io/Tast2ControllerRust/">
+<meta property="og:image" content="https://niklas970.github.io/Tast2ControllerRust/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Tast2Controller – mouse and keyboard on the PS5">
+<meta property="og:description" content="Free, open-source: mouse and keyboard as a DualSense over Remote Play, no extra hardware.">
+<style>
+:root{--bg:#0f1115;--panel:#181b21;--line:#262b33;--text:#e9edf1;--muted:#929ca8;--sig:#22d3ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-l=de] span[lang=en],html[data-l=en] span[lang=de]{display:none}
+a{color:var(--sig)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.brand img{width:34px;height:34px}
+nav{display:flex;gap:16px;align-items:center}
+button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;font-size:14px}
+.hero{text-align:center;padding:40px 0}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.15;margin:0 0 14px}
+.lead{max-width:640px;margin:0 auto 26px;color:var(--muted);font-size:19px}
+.btn{display:inline-block;background:var(--sig);color:#06222a;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:10px}
+.small{color:var(--muted);font-size:14px;margin-top:12px}
+img.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;margin-top:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+section{padding:36px 0}
+footer{border-top:1px solid var(--line);padding:24px 0 48px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><img src="assets/tast2controller.svg" alt="">Tast2Controller</div>
+  <nav><a href="https://github.com/Niklas970/Tast2ControllerRust">GitHub</a><button id="lang" type="button">EN / DE</button></nav>
+</header>
+<main>
+<div class="hero">
+  <h1><span lang="de">Maus und Tastatur an der PS5.</span><span lang="en">Mouse and keyboard on your PS5.</span></h1>
+  <p class="lead"><span lang="de">Dein PC wird zum Controller, über Remote Play im eigenen Netzwerk. Gespielt wird am Fernseher, ohne Zusatzgerät.</span><span lang="en">Your PC becomes the controller, over Remote Play on your own network. You play on the TV, with no extra hardware.</span></p>
+  <a class="btn" href="https://github.com/Niklas970/Tast2ControllerRust/releases/latest"><span lang="de">Für Windows herunterladen</span><span lang="en">Download for Windows</span></a>
+  <div class="small"><span lang="de">Windows 10/11 · kostenlos · AGPL-3.0 · Alpha</span><span lang="en">Windows 10/11 · free · AGPL-3.0 · alpha</span></div>
+  <img class="shot" src="assets/start.png" alt="Tast2Controller window">
+</div>
+<section>
+  <div class="grid">
+    <div class="card"><h3><span lang="de">Koppeln ohne IP</span><span lang="en">Pair without an IP</span></h3><p><span lang="de">Die App findet die PS5 im Netzwerk. Bei Sony meldest du dich selbst im Browser an.</span><span lang="en">The app finds the PS5 on the network. You sign in to Sony yourself in your browser.</span></p></div>
+    <div class="card"><h3><span lang="de">Spickzettel</span><span lang="en">Cheat sheet</span></h3><p><span lang="de">Die ganze Belegung groß, im Fenster oder auf dem zweiten Bildschirm.</span><span lang="en">The whole layout, large, in the window or on a second screen.</span></p></div>
+    <div class="card"><h3><span lang="de">Klick und belegen</span><span lang="en">Click and bind</span></h3><p><span lang="de">Gezeichnete Tastatur und Maus, mit Umschalten und Dauerfeuer.</span><span lang="en">Drawn keyboard and mouse, with toggle and turbo.</span></p></div>
+    <div class="card"><h3><span lang="de">Maus als Stick</span><span lang="en">Mouse as a stick</span></h3><p><span lang="de">Kurve, Anti-Deadzone, Glättung und ein Assistent, der beim Einstellen hilft.</span><span lang="en">Curve, anti-deadzone, smoothing and an assistant that helps you tune.</span></p></div>
+    <div class="card"><h3><span lang="de">Profile</span><span lang="en">Profiles</span></h3><p><span lang="de">Vorlagen für Shooter, GTA und Menüs. Anlegen, kopieren, teilen.</span><span lang="en">Templates for shooters, GTA and menus. Create, copy, share.</span></p></div>
+    <div class="card"><h3><span lang="de">Live-Anzeige</span><span lang="en">Live view</span></h3><p><span lang="de">Ein Controller zeigt, was gerade an die PS5 geht.</span><span lang="en">A controller shows what is being sent to the PS5.</span></p></div>
+  </div>
+  <img class="shot" src="assets/sheet.png" alt="Cheat sheet with the drawn keyboard" loading="lazy">
+</section>
+<section>
+  <div class="card"><h3><span lang="de">Nur für Story- und Offline-Spiele</span><span lang="en">Story and offline games only</span></h3><p><span lang="de">Maus und Tastatur können gegen die Regeln von Online-Spielen verstoßen. Die App ist noch jung und an einer echten PS5 kaum erprobt.</span><span lang="en">Mouse and keyboard can break the rules of online games. The app is young and has hardly been tried on a real PS5.</span></p></div>
+</section>
+</main>
+<footer>© Niklas970 · AGPL-3.0 · <a href="https://github.com/Niklas970/Tast2ControllerRust/issues"><span lang="de">Problem melden</span><span lang="en">Report a problem</span></a></footer>
+</div>
+<script>
+const root=document.documentElement;
+function set(l){root.dataset.l=l;root.lang=l}
+set(navigator.language.startsWith("de")?"de":"en");
+document.getElementById("lang").onclick=()=>set(root.dataset.l==="de"?"en":"de");
+</script>
+</body>
+</html>
