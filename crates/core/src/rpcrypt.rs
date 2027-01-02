@@ -2,7 +2,7 @@
 //! PS5 (RP-Version 1.0) only. Port of chiaki-ng `lib/src/rpcrypt.c`.
 
 use aes::cipher::KeyIvInit;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
 
 use crate::rpcrypt_tables::{AEROPAUSE_KEYS_1_PS5, KEYS_A_PS5, KEYS_B_PS5, REGIST_KEYS_0_PS5};
@@ -61,7 +61,7 @@ impl RpCrypt {
     }
 
     fn iv(&self, counter: u64) -> [u8; KEY_SIZE] {
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(&HMAC_KEY_PS5).expect("hmac key");
+        let mut mac = Hmac::<Sha256>::new_from_slice(&HMAC_KEY_PS5).expect("hmac key");
         mac.update(&self.ambassador);
         mac.update(&counter.to_be_bytes());
         let out = mac.finalize().into_bytes();
