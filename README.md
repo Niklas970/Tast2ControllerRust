@@ -19,9 +19,11 @@
   Input only, no video and no sound: you play on the TV, the PC is just the controller.
 </p>
 
-<p align="center"><b><a href="https://github.com/Niklas970/Tast2ControllerRust/releases/latest">⬇ Download for Windows</a></b> · <a href="#installation">Installation</a> · <a href="#getting-started">Getting started</a></p>
+<p align="center"><b><a href="https://github.com/Niklas970/Tast2ControllerRust/releases/latest">⬇ Download for Windows</a></b> · <a href="https://niklas970.github.io/Tast2ControllerRust/">Website</a> · <a href="#installation">Installation</a> · <a href="#getting-started">Getting started</a></p>
 
 <p align="center"><img src="assets/screenshots/start.png" width="760" alt="The Tast2Controller window: paired, ready to connect"></p>
+
+No controller, but a mouse and keyboard on the desk? If Tast2Controller is useful to you, a ⭐ helps others find it.
 
 > **Alpha.** It builds and the tests pass, but it has hardly been tried on a real PS5 yet. Please report problems as an [issue](https://github.com/Niklas970/Tast2ControllerRust/issues).
 
@@ -39,7 +41,7 @@
 
 As of December 2026.
 
-## What it does
+## What Tast2Controller does
 
 - **Setup or a single EXE.** Install for your user, or just start `tast2controller.exe`. Without arguments it opens the window, with arguments it is a command line tool.
 - **Pairing without an IP.** It finds the PS5 on the network and finds it again after its IP changes. You sign in to Sony yourself in your browser; the program never sees your password.
@@ -90,6 +92,13 @@ Requirements: Windows 10 or 11, the PS5 on the same network with Settings › Sy
 3. **Release:** F8 gives mouse and keyboard back to Windows, F8 or "Take control" takes them again. F12 disconnects.
 4. **Adjust:** pick a template or click keys on the "Keys" page, set sensitivity and curve under "Mouse". Changes are saved and apply from the next connection.
 
+### Something does not work
+
+- **The PS5 is not found:** "Enable Remote Play" must be on and both must be in the same network. Otherwise enter the IP address of the PS5 by hand.
+- **It does not wake from rest mode:** turn on "Enable Turning On PS5 from Network" under Power Saving.
+- **Nothing moves in the game:** check that the window shows that you are in control, F8 takes mouse and keyboard again.
+- Still stuck? Open an [issue](https://github.com/Niklas970/Tast2ControllerRust/issues) with the version from the "Settings" page.
+
 ### Default layout (shooter)
 
 | Key | PS5 | Key | PS5 |
@@ -127,7 +136,7 @@ No account, no telemetry, no ads. Network traffic happens only when you start it
 - Pairing, connecting, waking and searching talk directly to the PS5 on your local network.
 - The update check asks GitHub for the latest version and downloads the EXE only when you update.
 
-The keys from pairing are stored only in your local config. Don't share them.
+The keys from pairing are stored only in your local config. Don't share them. More under [Security](SECURITY.md).
 
 ## Limits
 
@@ -154,13 +163,19 @@ cargo test
 cd gui && cargo build --release
 ```
 
+Before a commit: `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`. New dependencies need a license that fits AGPL-3.0.
+
+The website is in `site`. The "Pages" workflow publishes it when `site` or the screenshots change on `main`.
+
 Screenshots for the README (works on Linux too, with demo data; scenes `start`, `setup`, `keys`, `mouse`, `sheet`, `live`, `settings`):
 
 ```sh
 cd gui && cargo run --release -- --scene start --snap ../assets/screenshots/start.png --theme dark
 ```
 
-New version: raise the version in `Cargo.toml` and `gui/Cargo.toml`, then start the "Release" workflow with the matching tag (e.g. `v0.2.1`). It stops if tag and version don't match.
+### Versions
+
+Raise the version in `Cargo.toml` and `gui/Cargo.toml`, rewrite `.github/release-notes.md`, then start the "Release" workflow with the matching tag (e.g. `v0.3.0`). It stops if tag and version don't match.
 
 The logo is in `assets/icon/` (SVG as the source, ICO for the EXE, PNG for the window and docs).
 

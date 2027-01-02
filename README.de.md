@@ -19,9 +19,11 @@
   Nur Eingabe, kein Video und kein Ton: du spielst am Fernseher, der PC ist nur der Controller.
 </p>
 
-<p align="center"><b><a href="https://github.com/Niklas970/Tast2ControllerRust/releases/latest">⬇ Download für Windows</a></b> · <a href="#installation">Installation</a> · <a href="#erste-schritte">Erste Schritte</a></p>
+<p align="center"><b><a href="https://github.com/Niklas970/Tast2ControllerRust/releases/latest">⬇ Download für Windows</a></b> · <a href="https://niklas970.github.io/Tast2ControllerRust/">Website</a> · <a href="#installation">Installation</a> · <a href="#erste-schritte">Erste Schritte</a></p>
 
 <p align="center"><img src="assets/screenshots/start.png" width="760" alt="Das Tast2Controller-Fenster: gekoppelt und bereit zum Verbinden"></p>
+
+Kein Controller, aber Maus und Tastatur auf dem Tisch? Wenn dir Tast2Controller hilft, sorgt ein ⭐ dafür, dass andere es finden.
 
 > **Alpha.** Das Programm baut und die Tests laufen, an einer echten PS5 ist es aber noch kaum erprobt. Fehler bitte als [Issue](https://github.com/Niklas970/Tast2ControllerRust/issues) melden.
 
@@ -39,7 +41,7 @@
 
 Stand Dezember 2026.
 
-## Was es kann
+## Was Tast2Controller kann
 
 - **Setup oder einzelne EXE.** Für deinen Benutzer installieren oder einfach `tast2controller.exe` starten. Ohne Argumente öffnet sich das Fenster, mit Argumenten ist es ein Kommandozeilen-Werkzeug.
 - **Koppeln ohne IP.** Das Programm findet die PS5 im Netz und findet sie nach einem IP-Wechsel wieder. Die Anmeldung bei Sony machst du selbst im Browser, dein Passwort sieht das Programm nie.
@@ -88,6 +90,13 @@ Voraussetzung: Windows 10 oder 11, PS5 im selben Netz, unter Einstellungen › S
 3. **Freigeben:** F8 gibt Maus und Tastatur zurück an Windows, F8 oder „Steuerung übernehmen“ holt sie wieder. F12 trennt.
 4. **Anpassen:** Unter „Tasten“ eine Vorlage wählen oder Tasten anklicken, unter „Maus“ Empfindlichkeit und Kurve einstellen. Änderungen werden gespeichert und gelten ab der nächsten Verbindung.
 
+### Etwas geht nicht
+
+- **Die PS5 wird nicht gefunden:** „Remote-Wiedergabe aktivieren“ muss an sein und beide müssen im selben Netz sein. Sonst die IP-Adresse der PS5 von Hand eintragen.
+- **Sie wacht nicht aus dem Ruhemodus auf:** unter Energiesparen „Einschalten der PS5 über das Netzwerk“ aktivieren.
+- **Im Spiel bewegt sich nichts:** prüfen, ob das Fenster anzeigt, dass du steuerst. F8 holt Maus und Tastatur wieder.
+- Kommst du nicht weiter, öffne ein [Issue](https://github.com/Niklas970/Tast2ControllerRust/issues) mit der Version von der Seite „Einstellungen“.
+
 ### Standardbelegung (Shooter)
 
 | Taste | PS5 | Taste | PS5 |
@@ -125,7 +134,7 @@ Das Programm hat kein Konto, keine Telemetrie und keine Werbung. Netzverkehr gib
 - Koppeln, Verbinden, Wecken und Suchen gehen direkt an die PS5 im lokalen Netz.
 - Die Update-Prüfung fragt GitHub nach der neuesten Version und lädt die EXE nur, wenn du aktualisierst.
 
-Die Schlüssel aus dem Koppeln stehen nur in deiner lokalen Config. Gib sie nicht weiter.
+Die Schlüssel aus dem Koppeln stehen nur in deiner lokalen Config. Gib sie nicht weiter. Mehr unter [Sicherheit](SECURITY.md).
 
 ## Grenzen
 
@@ -152,13 +161,19 @@ cargo test
 cd gui && cargo build --release
 ```
 
+Vor einem Commit: `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`. Neue Abhängigkeiten brauchen eine Lizenz, die zu AGPL-3.0 passt.
+
+Die Website liegt in `site`. Der Workflow „Pages“ veröffentlicht sie, wenn sich `site` oder die Screenshots auf `main` ändern.
+
 Screenshots für die README (geht auch unter Linux, mit Beispieldaten; Szenen `start`, `setup`, `keys`, `mouse`, `sheet`, `live`, `settings`):
 
 ```sh
 cd gui && cargo run --release -- --scene start --snap ../assets/screenshots/start.png --theme dark
 ```
 
-Neue Version: Version in `Cargo.toml` und `gui/Cargo.toml` erhöhen, dann den Workflow „Release“ mit dem passenden Tag (z. B. `v0.2.1`) starten. Er bricht ab, wenn Tag und Version nicht zusammenpassen.
+### Versionen
+
+Version in `Cargo.toml` und `gui/Cargo.toml` erhöhen, `.github/release-notes.md` neu schreiben, dann den Workflow „Release“ mit dem passenden Tag (z. B. `v0.3.0`) starten. Er bricht ab, wenn Tag und Version nicht zusammenpassen.
 
 Das Logo liegt unter `assets/icon/` (SVG als Quelle, ICO für die EXE, PNG für Fenster und Doku).
 
