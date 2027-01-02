@@ -44,6 +44,8 @@ jobs:
         run: |
           $v = "${{ inputs.tag }}".TrimStart('v')
           $setup = "Tast2ControllerRust_${v}_x64-setup.exe"
+          choco install nsis -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 "/DVERSION=$v" "/DEXE=$PWD\tast2controller.exe" "/DOUTFILE=$PWD\$setup" installer\tast2controller.nsi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "SETUP=$setup" | Out-File -Append -Encoding ascii $env:GITHUB_ENV
